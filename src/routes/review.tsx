@@ -88,6 +88,18 @@ function Review() {
     return () => { cancelled = true; };
   }, [word]);
 
+  useEffect(() => {
+    if (!wordAudio || !word) return;
+    const audio = new Audio(wordAudio);
+    void audio.play().catch(() => {
+      if ("speechSynthesis" in window) {
+        const utterance = new SpeechSynthesisUtterance(word.word);
+        utterance.lang = "ja-JP";
+        window.speechSynthesis.speak(utterance);
+      }
+    });
+  }, [wordAudio]);
+
   if (s.loadError) {
     return <Card className="mx-auto max-w-xl p-8 text-center text-body" role="alert">{s.loadError}</Card>;
   }
